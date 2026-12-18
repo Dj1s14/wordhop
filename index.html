@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Wordhop • Word ladder game</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#78cafa,#cff7ff 70%);color:#182e47;font: bold 16px system-ui,sans-serif;min-height:100svh;display:grid;align-items:center;justify-items:center;--ink:#182e47;--paper:#fffdf1}
+canvas{position:fixed;width:100%;height:100%;inset:0;z-index:-1;image-rendering:pixelated}
+main{width:min(540px,96vw);text-align:center;padding:20px 0 35px}
+header,.row,nav,#tiles,.keys,footer{display:flex;align-items:center;justify-content:center;gap:9px}
+header{justify-content:space-between;margin:0 5px 22px}
+h1{font:1000 clamp(33px,8vw,52px)/1 system-ui;letter-spacing:-.065em;margin:0;color:white;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 5px var(--ink);transform:rotate(-3deg)}h1 span{color:#ffdb56}
+button,section,dialog{color:inherit;font:inherit;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px var(--ink)}
+button{cursor:pointer;padding:8px 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(3px);box-shadow:0 1px var(--ink)}button:focus-visible{outline:3px solid #1355ff;outline-offset:4px}
+header button{width:41px;height:41px;padding:7px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+section{padding:21px 18px 23px;border-radius:23px;box-shadow:0 6px var(--ink),inset 0 -7px #f1e6c7}
+nav{gap:18px;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+nav button{padding:3px;border:0;box-shadow:none;background:none}
+.row{margin:13px 0 5px;gap:18px}
+.word{font:1000 clamp(24px,6.4vw,36px)/1.25 system-ui;letter-spacing:1px;text-transform:uppercase}
+small{font:800 12px system-ui;letter-spacing:1.7px;display:block;margin-bottom:3px}
+.row>svg{width:39px;height:35px;margin-top:19px}
+#goal{background:#ffdc64;border-radius:7px;padding:0 8px}
+#score{font-size:14px;margin:13px 0;color:#44596a}
+#chain{border-top:2px dashed #d6d6c9;padding-top:13px;font:800 17px monospace;text-transform:uppercase;overflow-wrap:anywhere;max-height:82px;overflow:auto}
+#chain:empty{padding-top:0}
+#tiles{margin:17px 0 12px;gap:7px}
+.tile{width:min(15vw,64px);height:min(16vw,68px);border:3px solid var(--ink);border-radius:11px;box-shadow:0 4px #192f46;background:white;display:grid;place-items:center;font:900 35px system-ui;text-transform:uppercase}
+.active{background:#e2f5ff;border-color:#2675ad;box-shadow:0 4px #2675ad}
+.active:after{content:'';width:45%;height:4px;background:#2675ad;align-self:end;margin-bottom:9px;border-radius:3px}
+#msg{font-size:15px;min-height:24px;margin:14px 0 11px}
+footer button{font-size:15px;padding:7px 13px;border-width:2px;box-shadow:0 3px var(--ink)}
+#hint{background:#ffe386}
+.keys{margin-top:9px;gap:5px}
+.keys button{height:clamp(43px,6.5vh,55px);padding:0;flex:0 0 calc((100% - 45px)/10);font-size:19px;font-weight:850;border-radius:9px;border-width:2.5px;background:white}
+#keyboard{margin-top:26px}
+.keys .special{flex-basis:calc(15% - 20px);background:#cdeafe}
+.keys .enter{font-size:14px;background:#8be478;flex-basis:calc(15% - 15px)}
+dialog{max-width:min(430px,92vw);max-height:80svh;padding:22px;text-align:center;border-radius:20px}
+dialog::backdrop{background:#12274480}dialog p{line-height:1.55;font-weight:500}h2{margin:0 0 12px}dialog button{margin:4px}a{color:inherit}
+@media(max-width:520px){section{padding:14px 8px 19px}.keys{gap:3px}.keys button{font-size:16px;flex-basis:calc((100% - 27px)/10);border-width:2px}.keys .enter{font-size:11px;flex-basis:16%}.keys .special:first-child{flex-basis:12%}.row{gap:9px}footer button{padding:7px 9px;font-size:14px}header{margin-bottom:16px}}
+@media(max-height:740px){main{padding:10px 0 20px}header{margin-bottom:13px}h1{font-size:34px}section{padding-top:10px;padding-bottom:16px}.row,#score,#msg,#tiles{margin:9px 0}#keyboard{margin-top:18px}.tile{height:51px;width:49px;font-size:27px}.keys button{height:41px}}
+
+#num{letter-spacing:1px;text-transform:uppercase;text-decoration:underline dotted;text-underline-offset:4px}
+#filters{display:flex;align-items:center;justify-content:space-evenly;gap:8px;flex-wrap:wrap;font-size:14px}
+select{font:inherit;padding:6px;color:inherit;border-radius:6px}
+#random{background:#ffe386;margin:14px auto}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));max-height:38svh;overflow:auto;padding:4px 0 9px;margin-bottom:9px}
+#list button{font-size:13px;text-transform:uppercase;padding:9px 3px;border-width:2px}
+#list .solved{background:#91e57e}
+#list [aria-current]{border-color:#176abc;background:#cdeafe}
+dialog:has(#list){width:430px;padding:16px}
+@media(max-width:410px){.word{font-size:6vw;letter-spacing:0}.row{gap:4px}.row>svg{width:26px}nav{gap:7px}#tiles{gap:4px}.tile{font-size:25px}#score{font-size:12px}}
+</style>
+<canvas aria-hidden=true></canvas>
+<main><header><h1>Word<span>hop</span></h1><div class=keysTop style="display:flex;gap:9px"><button id=stats aria-label="Choose a puzzle and view progress"></button><button id=help aria-label="How to play"></button></div></header>
+<section><nav><button id=prev aria-label="Previous puzzle"></button><button id=num title="Choose a puzzle"></button><button id=next aria-label="Next puzzle"></button></nav>
+<div class=row><div><small>START</small><div class=word id=start></div></div><svg viewBox="0 0 32 24"><path d="M2 12H29M21 4l8 8-8 8" stroke-width="3.5"/></svg><div><small>GOAL</small><div id=goal class=word></div></div></div>
+<div id=score></div><div id=chain></div><div id=tiles></div><div id=msg role=status></div>
+<footer><button id=undo></button><button id=reset></button><button id=hint></button></footer></section>
+<div id=keyboard></div></main><dialog id=popup></dialog>
+<script src=scene.js></script><script src=words.js></script><script src=game.js></script></html>
