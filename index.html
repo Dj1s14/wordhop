@@ -1,7 +1,7 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="theme-color" content="#72cdf9"><meta name="description" content="Change one letter at a time across 200 word ladders. Play Wordhop free in your browser."><title>Wordhop • Word ladder game</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(#78cafa,#cff7ff 70%);color:#182e47;font: bold 16px system-ui,sans-serif;min-height:100svh;display:grid;align-items:center;justify-items:center;--ink:#182e47;--paper:#fffdf1}
-canvas{position:fixed;width:100%;height:100%;inset:0;z-index:-1;image-rendering:pixelated}
+body>canvas{position:fixed;width:100%;height:100%;inset:0;z-index:-1;image-rendering:pixelated}
 main{width:min(540px,96vw);text-align:center;padding:20px 0 35px}
 header,.row,nav,#tiles,.keys,footer{display:flex;align-items:center;justify-content:center;gap:9px}
 header{justify-content:space-between;margin:0 5px 22px}
@@ -114,4 +114,4 @@ dialog[open]{animation:rise .18s ease-out}
 <div id=score><span>Moves <b id=moves>0</b></span><span>Shortest <b id=shortest></b></span><span>Best <b id=best></b></span></div><div id=chain></div><div id=tiles aria-label="Your next word"></div><div id=msg role=status></div>
 <footer><button id=undo></button><button id=reset></button><button id=hint></button></footer></section>
 <div id=keyboard></div></main><dialog id=popup></dialog>
-<script src=scene.js></script><script src=words.js></script><script src=game.js></script></html>
+<script src="scene.js?v=2"></script><script src="words.js?v=2"></script><script src="game.js?v=2"></script></html>
