@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Wordhop • Word ladder game</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="theme-color" content="#72cdf9"><meta name="description" content="Change one letter at a time across 200 word ladders. Play Wordhop free in your browser."><title>Wordhop • Word ladder game</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(#78cafa,#cff7ff 70%);color:#182e47;font: bold 16px system-ui,sans-serif;min-height:100svh;display:grid;align-items:center;justify-items:center;--ink:#182e47;--paper:#fffdf1}
 canvas{position:fixed;width:100%;height:100%;inset:0;z-index:-1;image-rendering:pixelated}
@@ -49,12 +49,69 @@ select{font:inherit;padding:6px;color:inherit;border-radius:6px}
 #list [aria-current]{border-color:#176abc;background:#cdeafe}
 dialog:has(#list){width:430px;padding:16px}
 @media(max-width:410px){.word{font-size:6vw;letter-spacing:0}.row{gap:4px}.row>svg{width:26px}nav{gap:7px}#tiles{gap:4px}.tile{font-size:25px}#score{font-size:12px}}
+
+/* Pond palette and compact game board */
+body{background:linear-gradient(#69c5fa,#abe8ff 47%,#fff4c3 78%);--ink:#132e46;--paper:#fffef1;color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
+main{width:min(520px,95vw);padding:18px 0 30px}
+header{margin:0 3px 18px}
+h1{display:flex;align-items:center;font-size:clamp(33px,9.3vw,54px);letter-spacing:-.058em;transform:rotate(-2deg);font-family:"Arial Black",system-ui,sans-serif}
+#mascot{width:clamp(39px,11vw,64px);height:auto;margin-right:10px;image-rendering:pixelated}
+header button{background:#fffef7;border-radius:14px}
+section{padding:12px clamp(10px,4vw,24px) 23px;box-shadow:0 6px var(--ink),inset 0 -7px #f2e6bd,0 14px 0 #23435821}
+nav{justify-content:space-between;border-bottom:2px dashed #d9d9c8;padding-bottom:9px}
+#num{font-size:13px;letter-spacing:1.6px;text-decoration:none;min-height:36px}
+#num:after{content:'';border:solid currentColor;border-width:0 2px 2px 0;padding:3px;transform:rotate(45deg);margin:-4px 0 0 4px}
+#prev,#next{width:38px;height:36px;background:#e2f4fb;border:2px solid;border-radius:11px;box-shadow:0 2px var(--ink)}
+.row{display:grid;grid-template-columns:1fr auto 1fr;gap:5px;margin:14px 0}
+.row>div{min-width:0}
+.row>svg{margin:18px 0 0;width:clamp(26px,8vw,38px)}
+.word{display:inline-block;font-size:clamp(20px,5.7vw,34px);letter-spacing:0;font-family:monospace;font-weight:900;padding:1px 7px;border-radius:9px}
+#goal{background:#ffdf62;box-shadow:0 3px #eda73c}
+#start{background:#cdf1ff;box-shadow:0 3px #8dd5ed}
+small{margin-bottom:6px;font-size:11px;color:#41586a}
+#score{display:flex;margin:16px 0;background:#f1f2df;border-radius:12px;padding:9px 0;font-size:clamp(12px,3vw,14px)}
+#score span{flex:1}#score span+span{border-left:2px solid #d6dac8}
+#score b{color:var(--ink);font-size:16px;margin-left:3px}
+#chain{border:0;padding:2px;line-height:1.65;max-height:62px}
+#chain:empty{display:none}mark{background:#baf395;color:inherit;border-radius:6px;padding:2px 5px}
+#tiles{margin:17px auto 13px;gap:clamp(4px,1.6vw,9px)}
+.tile{width:min(14vw,60px);min-width:0;height:clamp(44px,13.5vw,62px);font-size:clamp(24px,7vw,33px);box-shadow:0 3px var(--ink),inset 0 -5px #e8eff1}
+.tile.active{border-color:#116ca7;background:#e0f6ff;box-shadow:0 3px #116ca7}
+#msg{margin:12px auto;font-size:clamp(13px,3.45vw,15px);line-height:1.4}
+footer{gap:9px}
+footer button{min-height:40px;min-width:0;flex:1 1 0;max-width:124px;padding:5px 2px;font-size:clamp(13px,3.4vw,15px);gap:4px;background:white}
+footer svg{width:19px}
+#hint,#random{background:#ffdd62}
+#keyboard{margin-top:24px}
+.keys{gap:5px;margin-top:8px}
+.keys button{height:clamp(43px,6.2svh,54px);font-size:clamp(15px,4vw,20px);box-shadow:0 3px var(--ink),inset 0 -4px #132e4617;border-width:2px}
+.keys button:active{box-shadow:0 1px var(--ink)}
+.keys .enter{font-size:clamp(11px,3vw,15px)}
+dialog{overflow-wrap:anywhere}
+dialog::backdrop{backdrop-filter:blur(4px)}
+#close{background:#94ed80;min-width:110px}
+@media(max-width:520px){
+.keys{gap:3px}.keys button{border-radius:8px}
+h1{-webkit-text-stroke-width:4px;text-shadow:0 4px var(--ink)}
+header button{width:37px;height:37px;padding:5px}
+}
+@media(max-height:745px){
+main{padding:10px 0 16px}header{margin-bottom:12px}h1{font-size:34px}#mascot{width:40px}
+section{padding-top:8px;padding-bottom:16px}nav{padding-bottom:6px}
+.row,#score,#tiles,#msg{margin:9px 0}.tile{height:47px;width:47px}
+#keyboard{margin-top:17px}.keys button{height:40px}.keys{margin-top:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+button{transition:transform .1s,filter .1s}
+dialog[open]{animation:rise .18s ease-out}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+}
 </style>
 <canvas aria-hidden=true></canvas>
-<main><header><h1>Word<span>hop</span></h1><div class=keysTop style="display:flex;gap:9px"><button id=stats aria-label="Choose a puzzle and view progress"></button><button id=help aria-label="How to play"></button></div></header>
+<main><header><h1><canvas id="mascot" width="16" height="14" aria-hidden="true"></canvas>Word<span>hop</span></h1><div class=keysTop style="display:flex;gap:9px"><button id=stats aria-label="Choose a puzzle and view progress"></button><button id=help aria-label="How to play"></button></div></header>
 <section><nav><button id=prev aria-label="Previous puzzle"></button><button id=num title="Choose a puzzle"></button><button id=next aria-label="Next puzzle"></button></nav>
 <div class=row><div><small>START</small><div class=word id=start></div></div><svg viewBox="0 0 32 24"><path d="M2 12H29M21 4l8 8-8 8" stroke-width="3.5"/></svg><div><small>GOAL</small><div id=goal class=word></div></div></div>
-<div id=score></div><div id=chain></div><div id=tiles></div><div id=msg role=status></div>
+<div id=score><span>Moves <b id=moves>0</b></span><span>Shortest <b id=shortest></b></span><span>Best <b id=best></b></span></div><div id=chain></div><div id=tiles aria-label="Your next word"></div><div id=msg role=status></div>
 <footer><button id=undo></button><button id=reset></button><button id=hint></button></footer></section>
 <div id=keyboard></div></main><dialog id=popup></dialog>
 <script src=scene.js></script><script src=words.js></script><script src=game.js></script></html>

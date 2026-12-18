@@ -97,12 +97,14 @@ function load(i){
  draw();persist()
 }
 function draw(message='',error=false){
- $('score').textContent='Moves '+(path.length-1)+'　•　Shortest '+par+(save.best[index]?'　•　Best '+save.best[index]:'')
+ $('moves').textContent=path.length-1
+ $('shortest').textContent=par
+ $('best').textContent=save.best[index] || '—'
  $('chain').innerHTML=path.length>1?path.map((w,i)=>i===path.length-1?'<mark>'+w+'</mark>':w).join(' › '):''
  $('chain').scrollTop=$('chain').scrollHeight
  $('tiles').innerHTML=Array.from(a,(_,i)=>'<div class="tile '+(i===input.length&&!won()?'active':'')+'">'+((won()?b:input)[i]||'')+'</div>').join('')
  $('msg').style.color=error?'#a32b22':''
- $('msg').textContent=message||(won()?'Solved! Press Enter for the next puzzle.':'Change one letter in '+path.at(-1).toUpperCase()+'. Type the next word.')
+ $('msg').textContent=message||(won()?'Solved! Press Enter for the next puzzle.':'Change one letter in '+path.at(-1).toUpperCase()+'. Type your word and press Enter.')
  $('hint').innerHTML=won()?'Next puzzle':icon(icons.hint)+'Hint'
  save.runs[index]=path
 }
