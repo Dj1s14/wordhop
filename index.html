@@ -147,6 +147,12 @@ dialog:has(.frogs) #close{display:flex;margin:16px auto 4px}
  .pick,.pick select,.links button{font-size:12px}
  #msg{font-size:12px}
 }
+#custom{background:#e4caff}
+#customForm label{display:block;text-align:left;font-size:15px;margin:12px 0}
+#customForm input{display:block;width:100%;margin-top:5px;font:inherit;font-size:18px;color:var(--ink);letter-spacing:2px;text-transform:uppercase;padding:10px;border:2px solid;border-radius:10px}
+#wordError{color:#992a20;font-size:14px;margin:10px 0}
+#customForm button{background:#9be981;width:100%;margin:4px 0 12px}
+#resumeCustom{display:flex;margin:4px auto 12px;background:#e4caff;max-width:100%;white-space:normal}
 </style>
 <canvas aria-hidden=true></canvas>
 <main><header><h1><canvas id="mascot" width="16" height="14" aria-hidden="true"></canvas>Word<span>hop</span></h1><div class=keysTop style="display:flex;gap:9px"><button id=home aria-label="Home and game modes"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><button id=stats aria-label="Choose a puzzle and view progress"></button><button id=help aria-label="How to play"></button></div></header>
@@ -155,4 +161,4 @@ dialog:has(.frogs) #close{display:flex;margin:16px auto 4px}
 <div id=score><span>Moves <b id=moves>0</b></span><span>Shortest <b id=shortest></b></span><span>Best <b id=best></b></span></div><div id=chain></div><div id=tiles aria-label="Your next word"></div><div id=msg role=status></div>
 <footer><button id=undo></button><button id=reset></button><button id=hint></button></footer></section>
 <div id=keyboard></div></main><dialog id=popup></dialog>
-<script src="scene.js?v=2"></script><script src="words.js?v=2"></script><script src="puzzles.js?v=3"></script><script src="game.js?v=3"></script></html>
+<script src="scene.js?v=2"></script><script src="words.js?v=2"></script><script src="puzzles.js?v=3"></script><script src="game.js?v=4"></script></html>

@@ -129,7 +129,7 @@ function special(kind){
  solution=route(a,b);par=solution.length-1
  path=validPath(state.run,a,b)?state.run:[a]
  input=''
- $('num').textContent=kind==='daily'?'Daily challenge':'Unlimited · '+a.length
+ $('num').textContent=kind==='daily'?'Daily challenge':kind==='custom'?'Custom · '+a.length:'Unlimited · '+a.length
  $('start').textContent=a;$('goal').textContent=b
  draw();persist()
 }
@@ -138,6 +138,7 @@ function validPath(run,start,goal){
  (!j||run[j-1]!==goal&&[...w].filter((c,k)=>c!==run[j-1][k]).length===1))
 }
 function advance(step=1){
+ if(mode==='custom')return step===1?custom():home()
  if(mode==='daily')return home()
  if(mode==='endless')return step===1?unlimited(a.length):home()
  if(!level)return load(index+step)
@@ -150,7 +151,7 @@ function record(n){
  else{
   if(!bestScore()){
    if(mode==='endless')profile.wins++
-   else if(profile.last!==day){
+   else if(mode==='daily'&&profile.last!==day){
     profile.streak=profile.last===day-1?profile.streak+1:1
     profile.last=day;profile.days++
    }
@@ -205,6 +206,64 @@ function dress(){
  const filter='hue-rotate('+[0,110,-65,205][profile.skin]+'deg)'
  for(const id of ['mascot','portrait'])if($(id))$(id).style.filter=filter
 }
+function custom(){
+ modal('Custom words', `
+  <p>Choose a start word with 3–8 letters. Enter a goal of the same length or leave it blank for a surprise.</p>
+  <form id="customForm" autocomplete="off">
+   <label>Start word<input id="fromWord" placeholder="COLD" autofocus spellcheck="false" autocapitalize="characters"></label>
+   <label>Goal word (optional)<input id="toWord" placeholder="WARM" spellcheck="false" autocapitalize="characters"></label>
+   <div id="wordError" role="alert"></div>
+   <button type="submit">Start game →</button>
+  </form>
+  ${profile.custom?.pair?.every(w=>words.has(w))&&!profile.custom.best?'<button id="resumeCustom">Resume</button>':''}
+ `, 'Home', home)
+ const resume=$('resumeCustom')
+ if(resume){
+  resume.textContent='Resume '+profile.custom.pair.join(' → ').toUpperCase()
+  resume.onclick=()=>{$('popup').close();special('custom')}
+ }
+ const form=$('customForm')
+ form.oninput=()=>{$('wordError').textContent=''}
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const start=$('fromWord').value.trim().toLowerCase()
+  let goal=$('toWord').value.trim().toLowerCase()
+  const fail=(id,message)=>{
+   $('wordError').textContent=message
+   $(id).focus()
+   $(id).select()
+  }
+  if(!/^[a-z]{3,8}$/.test(start))return fail('fromWord','Use 3–8 letters from A to Z.')
+  if(!words.has(start))return fail('fromWord','That start word isn’t in Wordhop’s word list.')
+  if(goal){
+   if(!/^[a-z]+$/.test(goal)||goal.length!==start.length)return fail('toWord','Use exactly '+start.length+' letters for the goal.')
+   if(goal===start)return fail('toWord','Choose a different goal word.')
+   if(!words.has(goal))return fail('toWord','That goal isn’t in Wordhop’s word list.')
+   if(!route(start,goal))return fail('toWord','No path connects these words. Try another goal or leave it blank.')
+  }else{
+   // Search by hop count, favoring familiar goals at least three moves away.
+   const queue=[start], distance=new Map([[start,0]])
+   for(const word of queue){
+    for(const next of nextWords(word)){
+     if(distance.has(next))continue
+     distance.set(next,distance.get(word)+1)
+     queue.push(next)
+    }
+   }
+   if(queue.length===1)return fail('fromWord','No hops from that word. Try a different start.')
+   const candidates=queue.slice(1).filter(w=>distance.get(w)>=Math.min(3,distance.get(queue.at(-1))))
+   const familiar=candidates.filter(w=>preferred.has(w))
+   const pool=familiar.length?familiar:candidates
+   goal=pool[Math.floor(Math.random()*pool.length)]
+  }
+  const previous=profile.custom
+  const same=previous?.pair?.[0]===start&&previous.pair[1]===goal
+  profile.custom={pair:[start,goal],best:same?previous.best:undefined}
+  $('popup').close()
+  special('custom')
+ }
+}
+
 function home(){
  const count=total(),classic=Object.keys(save.best).length
  const active=profile.endless.pair&&!profile.endless.best
@@ -216,6 +275,7 @@ function home(){
    <button id="play">Classic <small>${save.runs[save.index]?.at(-1)===pairs[save.index][1]?'Next unsolved':'Puzzle '+(save.index+1)} →</small></button>
    <button id="daily">Daily challenge <small>${done?'Solved ✓':'Play today →'}</small></button>
    <button id="endless">Unlimited <small>${active?'Resume · '+profile.endless.pair[0].length:'New ladder'} →</small></button>
+   <button id="custom">Custom <small>Choose words →</small></button>
   </div>
   <label class="pick">Difficulty <select id="level">${levels.map((_,i)=>'<option value="'+(i+3)+'">'+levelName(i+3)+'</option>').join('')}</select></label>
   <div class="links"><button id="browse">Puzzle list</button><button id="awards">My frogs</button><button id="sound"></button></div>
@@ -238,6 +298,7 @@ function home(){
   const id=!changed&&!save.best[save.index]?save.index:pool.find(i=>i>save.index&&!save.best[i]&&!changed)??pool.find(i=>!save.best[i])??pool[0]
   load(id)
  }
+ $('custom').onclick=()=>{exit();custom()}
  $('daily').onclick=()=>{exit();daily()}
  $('endless').onclick=()=>{exit();unlimited(Number(select.value),active&&!changed)}
  $('browse').onclick=()=>{exit();browse(changed?Number(select.value):0)}
@@ -290,8 +351,8 @@ function draw(message='',error=false){
  $('chain').scrollTop=$('chain').scrollHeight
  $('tiles').innerHTML=Array.from(a,(_,i)=>'<div class="tile '+(i===input.length&&!won()?'active':'')+'">'+((won()?b:input)[i]||'')+'</div>').join('')
  $('msg').style.color=error?'#a32b22':''
- $('msg').textContent=message||(won()?(mode==='daily'?'Daily complete! Press Enter for home.':'Solved! Press Enter for the next puzzle.'):'Change one letter in '+path.at(-1).toUpperCase()+'. Type your word and press Enter.')
- $('hint').innerHTML=won()?(mode==='daily'?'Home':'Next puzzle'):icon(icons.hint)+'Hint'
+ $('msg').textContent=message||(won()?(mode==='daily'?'Daily complete! Press Enter for home.':mode==='custom'?'Solved! Press Enter for new words.':'Solved! Press Enter for the next puzzle.'):'Change one letter in '+path.at(-1).toUpperCase()+'. Type your word and press Enter.')
+ $('hint').innerHTML=won()?(mode==='daily'?'Home':mode==='custom'?'New words':'Next puzzle'):icon(icons.hint)+'Hint'
  if(mode==='classic')save.runs[index]=path
  else profile[mode].run=path
 }
@@ -318,7 +379,7 @@ function key(k){
  if(won()){
  let n=path.length-1
  record(n)
- modal(n===par?'Perfect hop!':'Puzzle solved!','<p>'+path.join(' → ').toUpperCase()+'</p><p>'+n+' moves · Shortest '+par+'</p>',mode==='daily'?'Home':'Next puzzle',()=>advance())
+ modal(n===par?'Perfect hop!':'Puzzle solved!','<p>'+path.join(' → ').toUpperCase()+'</p><p>'+n+' moves · Shortest '+par+'</p>',mode==='daily'?'Home':mode==='custom'?'New words':'Next puzzle',()=>advance())
  }
  draw();persist();return
  }
@@ -410,6 +471,7 @@ function browse(initial=0){
 }
 if(profile.mode==='daily')daily()
 else if(profile.mode==='endless'&&profile.endless.pair)special('endless')
+else if(profile.mode==='custom'&&profile.custom?.pair)special('custom')
 else load(save.index)
 dress()
 home()
